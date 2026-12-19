@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Generator Notulensi Rapat / Kegiatan - Desa Air Duren</title>
+  <style>
+    :root {
+      --bg-app: #eef2f6;
+      --panel-bg: #ffffff;
+      --border: #d0d7de;
+      --primary: #1e3a8a;
+      --primary-hover: #1e40af;
+      --accent: #0f766e;
+      --text-main: #1f2937;
+      --text-muted: #6b7280;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    .app-header {
+      background: linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 100%);
+      color: #fff;
+      padding: 14px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .app-title h1 { font-size: 1.1rem; margin: 0; font-weight: 700; letter-spacing: 0.3px; }
+    .app-title span { font-size: 0.78rem; opacity: 0.92; display: block; }
+
+    .toolbar-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    .btn {
+      border: none;
+      border-radius: 6px;
+      padding: 8px 14px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+    }
+
+    .btn-light { background: rgba(255, 255, 255, 0.16); color: #fff; border: 1px solid rgba(255, 255, 255, 0.3); }
+    .btn-light:hover { background: rgba(255, 255, 255, 0.28); }
+    .btn-white { background: #ffffff; color: #1e3a8a; }
+    .btn-white:hover { background: #f9fafb; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-secondary { background: var(--accent); color: #fff; }
+    .btn-secondary:hover { background: #115e59; }
+    .btn-outline { background: #fff; color: var(--text-main); border: 1px solid var(--border); }
+    .btn-outline:hover { background: #f3f4f6; }
+    .btn-danger { background: #fee2e2; color: #b91c1c; padding: 4px 8px; font-size: 0.75rem; }
+    .btn-danger:hover { background: #fecaca; }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: 440px 1fr;
+      gap: 20px;
+      padding: 20px;
+      max-width: 1560px;
+      width: 100%;
+      margin: 0 auto;
+      flex: 1;
+    }
+
+    @media (max-width: 1120px) { .workspace { grid-template-columns: 1fr; } }
+
+    .input-panel {
+      background: var(--panel-bg);
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      padding: 18px;
+      height: fit-content;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+    }
+
+    .section-box {
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      padding: 14px;
+      margin-bottom: 16px;
+      background: #fafafa;
+    }
+
+    .section-box h2 {
+      font-size: 0.9rem;
+      margin: 0 0 12px 0;
+      color: #1e3a8a;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      border-bottom: 1px solid #e5e7eb;
+      padding-bottom: 6px;
+    }
+
+    .form-group { margin-bottom: 11px; }
+    .form-group:last-child { margin-bottom: 0; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    label { display: block; font-size: 0.8rem; font-weight: 600; margin-bottom: 4px; color: #374151; }
+
+    input[type="text"], input[type="date"], textarea {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.85rem;
+      font-family: inherit;
+      background: #fff;
+      color: var(--text-main);
+    }
+
+    input:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px rgba(30, 58, 138, 0.15);
+    }
+
+    textarea { resize: vertical; min-height: 80px; line-height: 1.45; }
+    .hint { font-size: 0.74rem; color: var(--text-muted); margin-top: 3px; }
+    .audio-controls { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; margin-bottom: 8px; }
+    .recording-active { background: #dc2626 !important; color: #fff !important; animation: pulse 1.2s infinite; }
+
+    @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.7; } 100% { opacity: 1; } }
+
+    .pointer-editor-list { display: flex; flex-direction: column; gap: 8px; max-height: 290px; overflow-y: auto; padding-right: 4px; }
+    .pointer-item-edit { background: #fff; border: 1px solid #d1d5db; border-radius: 6px; padding: 8px; }
+    .pointer-item-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; font-size: 0.78rem; font-weight: 700; color: #1e3a8a; }
+    .pointer-item-edit textarea { min-height: 60px; font-size: 0.82rem; }
+
+    .photo-manager-list { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+    .photo-manager-item { background: #fff; border: 1px solid #d1d5db; border-radius: 6px; padding: 8px; display: flex; flex-direction: column; gap: 6px; }
+    .photo-manager-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .photo-manager-thumb { width: 56px; height: 40px; object-fit: cover; border-radius: 4px; border: 1px solid #e5e7eb; }
+    .photo-manager-label { font-size: 0.78rem; font-weight: 700; color: #374151; flex: 1; }
+
+    .preview-wrapper { display: flex; flex-direction: column; align-items: center; overflow-x: auto; padding-bottom: 40px; gap: 18px; }
+    .preview-badge { background: #dbeafe; color: #1e40af; font-size: 0.78rem; font-weight: 600; padding: 6px 14px; border-radius: 20px; }
+
+    .a4-page {
+      width: 210mm;
+      min-height: 297mm;
+      background: #ffffff;
+      padding: 30mm 30mm 30mm 30mm;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 11pt;
+      line-height: 1.5;
+      color: #000000;
+      position: relative;
+    }
+
+    /* Kop Surat Permanen Desa Air Duren */
+    .doc-kop-header {
+      width: 100%;
+      margin-bottom: 14pt;
+      padding-bottom: 4pt;
+      border-bottom: 2.5pt solid #000000;
+    }
+
+    .kop-table { width: 100%; border-collapse: collapse; }
+    .kop-table td { vertical-align: middle; padding: 0; }
+    .kop-emblem-cell { width: 64pt; text-align: center; }
+    .kop-emblem-svg { width: 58pt; height: 64pt; display: inline-block; }
+    .kop-text-cell { text-align: center; padding: 0 6pt; font-family: "Times New Roman", Times, serif; color: #000000; line-height: 1.15; }
+    .kop-line-1 { font-size: 14.5pt; font-weight: bold; letter-spacing: 0.4px; }
+    .kop-line-2 { font-size: 13.5pt; font-weight: bold; letter-spacing: 0.3px; }
+    .kop-line-3 { font-size: 15.5pt; font-weight: bold; letter-spacing: 0.6px; margin-top: 1pt; }
+    .kop-address {
+      font-family: "Times New Roman", Times, serif;
+      font-size: 9.2pt;
+      text-align: center;
+      margin-top: 4pt;
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+
+    .kop-custom-img {
+      width: 100%;
+      max-height: 110pt;
+      object-fit: contain;
+      display: block;
+    }
+
+    .doc-title { text-align: center; font-weight: bold; font-size: 11pt; text-transform: uppercase; margin: 0 0 2pt 0; letter-spacing: 0.3px; }
+    .doc-number { text-align: center; font-size: 11pt; margin: 0 0 14pt 0; }
+
+    .meta-table { width: 100%; border-collapse: collapse; margin-bottom: 12pt; font-family: Arial, Helvetica, sans-serif; font-size: 11pt; line-height: 1.5; }
+    .meta-table td { vertical-align: top; padding: 1.5pt 0; }
+    .meta-label { width: 130px; }
+    .meta-sep { width: 16px; text-align: center; }
+    .meta-val { text-align: justify; }
+
+    .hasil-heading { font-weight: bold; margin: 8pt 0 6pt 0; font-size: 11pt; }
+    .hasil-list { margin: 0; padding-left: 20pt; font-family: Arial, Helvetica, sans-serif; font-size: 11pt; line-height: 1.5; }
+    .hasil-list li { text-align: justify; margin-bottom: 6pt; padding-left: 4pt; }
+
+    .signature-section { margin-top: 24pt; width: 100%; page-break-inside: avoid; break-inside: avoid; }
+    .signature-instansi { text-align: center; font-weight: bold; text-transform: uppercase; margin-bottom: 10pt; font-size: 11pt; line-height: 1.4; }
+    .signature-table { width: 100%; border-collapse: collapse; font-family: Arial, Helvetica, sans-serif; font-size: 11pt; line-height: 1.4; }
+    .signature-table td { width: 50%; vertical-align: top; text-align: center; padding: 0 8pt; }
+    .ttd-space { height: 62pt; display: flex; align-items: center; justify-content: center; margin: 4pt 0; }
+    .ttd-space img { max-height: 60pt; max-width: 150pt; object-fit: contain; }
+    .ttd-name { font-weight: bold; text-decoration: underline; }
+
+    .photo-page-break { page-break-before: always; break-before: page; }
+    .doc-attachment-title { text-align: center; font-weight: bold; text-transform: uppercase; margin-bottom: 14pt; font-size: 11pt; }
+    .photo-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14pt; width: 100%; }
+    .photo-card { border: 1px solid #cccccc; padding: 6pt; text-align: center; break-inside: avoid; page-break-inside: avoid; }
+    .photo-card img { width: 100%; height: 135pt; object-fit: cover; display: block; }
+    .photo-caption { margin-top: 6pt; font-size: 10pt; line-height: 1.35; text-align: center; }
+
+    @media print {
+      @page { size: A4 portrait; margin: 30mm 30mm 30mm 30mm; }
+      body { background: #fff !important; }
+      .app-header, .input-panel, .preview-badge { display: none !important; }
+      .workspace { display: block !important; padding: 0 !important; margin: 0 !important; max-width: none !important; }
+      .preview-wrapper { padding: 0 !important; display: block !important; gap: 0 !important; }
+      .a4-page { width: 100% !important; min-height: auto !important; padding: 0 !important; box-shadow: none !important; margin: 0 !important; }
+      .photo-page-break { page-break-before: always !important; break-before: page !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="app-header">
+    <div class="app-title">
+      <div>
+        <h1>Generator Notulensi Rapat / Kegiatan</h1>
+        <span>Kertas A4 • Margin 3,3,3,3 cm • Arial 11 pt • Spasi 1,5 • Rata Kiri-Kanan</span>
+      </div>
+    </div>
+    <div class="toolbar-actions">
+      <button type="button" class="btn btn-light" onclick="clearAllData()">Kosongkan Form</button>
+      <button type="button" class="btn btn-white" onclick="exportToWord()">Unduh Word (.doc)</button>
+      <button type="button" class="btn btn-white" onclick="window.print()">Cetak / Simpan PDF</button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <aside class="input-panel">
+
+      <div class="section-box">
+        <h2>1. Kop Surat, Judul & Nomor Surat</h2>
+        <div class="form-group">
+          <label for="inputDocTitle">Judul Notulen (Dapat Diedit Bebas)</label>
+          <input type="text" id="inputDocTitle" placeholder="Contoh: NOTULENSI KEGIATAN" oninput="updateDocument()" />
+        </div>
+        <div class="form-group">
+          <label for="inputDocNumber">Nomor Surat</label>
+          <input type="text" id="inputDocNumber" placeholder="Contoh: 400.10.2.4 / ... / 2026" oninput="updateDocument()" />
+        </div>
+        <div class="form-group">
+          <label for="kopUpload">Unggah / Simpan Kop Surat Permanen</label>
+          <input type="file" id="kopUpload" accept="image/*" onchange="handleKopUpload(event)" />
+          <div class="hint">Kop yang diunggah otomatis tersimpan permanen di browser (localStorage).</div>
+          <div class="audio-controls">
+            <button type="button" class="btn btn-outline" onclick="downloadSavedKopPng()">Simpan Kop (.png)</button>
+            <button type="button" id="btnResetKop" class="btn btn-outline" onclick="resetKopToDefault()">Reset Kop Bawaan</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-box">
+        <h2>2. Waktu, Tempat & Agenda Rapat</h2>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="inputDate">Tanggal Rapat</label>
+            <input type="date" id="inputDate" onchange="updateDocument()" />
+          </div>
+          <div class="form-group">
+            <label for="inputTime">Waktu Pelaksanaan</label>
+            <input type="text" id="inputTime" placeholder="Contoh: 09.00 WIB s.d. Selesai" oninput="updateDocument()" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="inputPlace">Tempat / Media Rapat</label>
+          <input type="text" id="inputPlace" placeholder="Contoh: Ruang Rapat / Daring" oninput="updateDocument()" />
+        </div>
+        <div class="form-group">
+          <label for="inputAgenda">Agenda Rapat</label>
+          <textarea id="inputAgenda" rows="2" placeholder="Masukkan agenda atau pokok bahasan rapat..." oninput="updateDocument()"></textarea>
+        </div>
+        <div class="form-group">
+          <label for="inputAttendees">Daftar Peserta / Pihak yang Hadir</label>
+          <textarea id="inputAttendees" rows="2" placeholder="Masukkan nama pimpinan rapat, unit/instansi, dan peserta yang hadir..." oninput="updateDocument()"></textarea>
+        </div>
+      </div>
+
+      <div class="section-box">
+        <h2>3. Rekaman Suara & Bahan Hasil Rapat</h2>
+        <div class="form-group">
+          <label for="audioFile">Unggah Berkas Rekaman Suara (.mp3, .wav, .m4a)</label>
+          <input type="file" id="audioFile" accept="audio/*" onchange="handleAudioFile(event)" />
+          <audio id="audioPlayer" controls style="width:100%; margin-top:6px; display:none;"></audio>
+        </div>
+        <div class="audio-controls">
+          <button type="button" id="btnDictate" class="btn btn-secondary" onclick="toggleDictation()">Mulai Dikte Suara (id-ID)</button>
+          <button type="button" class="btn btn-primary" onclick="generatePointersFromTranscript()">Olah Menjadi Pointer 1, 2, 3...</button>
+        </div>
+        <div class="form-group">
+          <label for="inputTranscript">Transkrip Rekaman / Catatan Pembahasan</label>
+          <textarea id="inputTranscript" rows="5" placeholder="Tempel transkrip rekaman suara atau gunakan Dikte Suara..."></textarea>
+        </div>
+      </div>
+
+      <div class="section-box">
+        <h2>4. Susunan Pointer Hasil (1, 2, 3, dst.)</h2>
+        <div id="pointerEditorList" class="pointer-editor-list"></div>
+        <div style="margin-top:8px;">
+          <button type="button" class="btn btn-outline" style="width:100%; justify-content:center;" onclick="addNewPointer()">+ Tambah Poin Manual</button>
+        </div>
+      </div>
+
+      <div class="section-box">
+        <h2>5. Kolom Tanda Tangan & Pengesahan</h2>
+        <div class="form-group">
+          <label for="inputInstansiFooter">Nama Instansi / Unit Kerja</label>
+          <input type="text" id="inputInstansiFooter" placeholder="Masukkan nama instansi atau unit kerja" oninput="updateDocument()" />
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="inputLeftPrefix">Keterangan Kiri</label>
+            <input type="text" id="inputLeftPrefix" placeholder="Mengetahui," oninput="updateDocument()" />
+          </div>
+          <div class="form-group">
+            <label for="inputRightPrefix">Keterangan Kanan (Kota/Tanggal)</label>
+            <input type="text" id="inputRightPrefix" placeholder="Contoh: Air Duren," oninput="updateDocument()" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="inputBossRole">Jabatan Mengetahui (Tetap)</label>
+            <input type="text" id="inputBossRole" value="Kepala Desa" oninput="updateDocument()" />
+          </div>
+          <div class="form-group">
+            <label for="inputNotulenRole">Jabatan Notulen / Pelaksana</label>
+            <input type="text" id="inputNotulenRole" placeholder="Contoh: Notulis / Pelaksana," oninput="updateDocument()" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="inputBossName">Nama Kepala Desa (Bisa Diubah)</label>
+            <input type="text" id="inputBossName" value="SAWALLUDIN" oninput="updateDocument()" />
+          </div>
+          <div class="form-group">
+            <label for="inputNotulenName">Nama & Gelar Notulen</label>
+            <input type="text" id="inputNotulenName" placeholder="Masukkan nama lengkap notulen" oninput="updateDocument()" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="inputBossNip">NIPD Kepala Desa (Bisa Diubah)</label>
+            <input type="text" id="inputBossNip" value="190104 2009 19800629 202111 1" oninput="updateDocument()" />
+          </div>
+          <div class="form-group">
+            <label for="inputNotulenNip">NIP / ID Notulen (Opsional)</label>
+            <input type="text" id="inputNotulenNip" placeholder="Kosongkan jika tidak perlu" oninput="updateDocument()" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="ttdBossUpload">Tanda Tangan / Stempel Kepala Desa</label>
+            <input type="file" id="ttdBossUpload" accept="image/*" onchange="handleSignatureUpload(event, 'boss')" />
+          </div>
+          <div class="form-group">
+            <label for="ttdNotulenUpload">Tanda Tangan Notulen</label>
+            <input type="file" id="ttdNotulenUpload" accept="image/*" onchange="handleSignatureUpload(event, 'notulen')" />
+          </div>
+        </div>
+      </div>
+
+      <div class="section-box">
+        <h2>6. Dokumentasi Foto (Halaman Terpisah • Min 1, Maks 6)</h2>
+        <div class="form-group">
+          <label for="docPhotosUpload">Pilih Foto Dokumentasi (Maksimal 6 Foto)</label>
+          <input type="file" id="docPhotosUpload" accept="image/*" multiple onchange="handlePhotosUpload(event)" />
+          <div class="hint">Akan ditempatkan di halaman terpisah setelah isi notulensi.</div>
+        </div>
+        <div id="photoManagerList" class="photo-manager-list"></div>
+      </div>
+    </aside>
+
+    <section class="preview-wrapper">
+      <div class="preview-badge">Pratinjau Dokumen Resmi (Kertas A4 • Margin 3 cm • Arial 11 pt • Spasi 1,5 • Rata Kiri-Kanan)</div>
+
+      <div id="mainDocumentPage" class="a4-page">
+        <div class="doc-kop-header" id="docKopHeader">
+          <div id="kopPermanentContainer">
+            <table class="kop-table">
+              <tr>
+                <td class="kop-emblem-cell">
+                  <svg class="kop-emblem-svg" viewBox="0 0 100 112" aria-label="Logo Kabupaten Bangka">
+                    <path d="M12 10 H88 V62 C88 86 50 104 50 104 C50 104 12 86 12 62 Z" fill="#1d70b8" stroke="#0f3d68" stroke-width="3"/>
+                    <polygon points="50,16 54,25 64,25 56,31 59,40 50,34 41,40 44,31 36,25 46,25" fill="#facc15"/>
+                    <rect x="28" y="45" width="44" height="24" rx="2" fill="#f8fafc" stroke="#0f3d68" stroke-width="2"/>
+                    <path d="M20 76 H80 L74 88 H26 Z" fill="#f8fafc" stroke="#0f3d68" stroke-width="2"/>
+                    <text x="50" y="85" font-family="Arial, sans-serif" font-size="8" font-weight="bold" text-anchor="middle" fill="#0f3d68">BANGKA</text>
+                  </svg>
+                </td>
+                <td class="kop-text-cell">
+                  <div class="kop-line-1">PEMERINTAH KABUPATEN BANGKA</div>
+                  <div class="kop-line-2">KECAMATAN MENDO BARAT</div>
+                  <div class="kop-line-3">DESA AIR DUREN</div>
+                </td>
+                <td class="kop-emblem-cell">
+                  <svg class="kop-emblem-svg" viewBox="0 0 100 112" aria-label="Logo Bernanas">
+                    <polygon points="50,8 92,34 80,92 20,92 8,34" fill="#0ea5e9" stroke="#0369a1" stroke-width="3"/>
+                    <ellipse cx="50" cy="56" rx="14" ry="22" fill="#facc15" stroke="#854d0e" stroke-width="2"/>
+                    <path d="M32 36 C24 54 24 72 34 84" fill="none" stroke="#16a34a" stroke-width="4" stroke-linecap="round"/>
+                    <path d="M68 36 C76 54 76 72 66 84" fill="none" stroke="#16a34a" stroke-width="4" stroke-linecap="round"/>
+                    <rect x="22" y="86" width="56" height="14" rx="2" fill="#f8fafc" stroke="#0369a1" stroke-width="2"/>
+                    <text x="50" y="96" font-family="Arial, sans-serif" font-size="7.5" font-weight="bold" text-anchor="middle" fill="#0f172a">BERNANAS</text>
+                  </svg>
+                </td>
+              </tr>
+            </table>
+            <div class="kop-address">Alamat: Jl. Raya Air -Petaling Desa Duren Kecamatan Mendo Barat Kabupaten Bangka Kode Pos. 33173</div>
+          </div>
+          <img id="docKopImg" class="kop-custom-img" alt="Kop Surat Tersimpan" style="display:none;" />
+        </div>
+
+        <div class="doc-title" id="outDocTitle">NOTULENSI KEGIATAN</div>
+        <div class="doc-number" id="outDocNumber">Nomor: -</div>
+
+        <table class="meta-table">
+          <tr><td class="meta-label">Hari/Tanggal</td><td class="meta-sep">:</td><td class="meta-val" id="outDate">-</td></tr>
+          <tr><td class="meta-label">Waktu</td><td class="meta-sep">:</td><td class="meta-val" id="outTime">-</td></tr>
+          <tr><td class="meta-label">Tempat</td><td class="meta-sep">:</td><td class="meta-val" id="outPlace">-</td></tr>
+          <tr><td class="meta-label">Agenda</td><td class="meta-sep">:</td><td class="meta-val" id="outAgenda">-</td></tr>
+        </table>
+
+        <div class="hasil-heading">Hasil:</div>
+        <ol id="outPointersList" class="hasil-list"></ol>
+
+        <div class="signature-section">
+          <div class="signature-instansi" id="outInstansiFooter"></div>
+          <table class="signature-table">
+            <tr>
+              <td>
+                <div id="outLeftPrefix">Mengetahui,</div>
+                <div id="outBossRole">Kepala Desa</div>
+                <div class="ttd-space" id="outBossSignBox"></div>
+                <div class="ttd-name" id="outBossName">SAWALLUDIN</div>
+                <div id="outBossNip">NIPD. 0000 0000 202111 1</div>
+              </td>
+              <td>
+                <div id="outRightPrefix">&nbsp;</div>
+                <div id="outNotulenRole"></div>
+                <div class="ttd-space" id="outNotulenSignBox"></div>
+                <div class="ttd-name" id="outNotulenName"></div>
+                <div id="outNotulenNip"></div>
+              </td>
+            </tr>
+          </table>
+        </div>
+      </div>
+
+      <div id="photoDocumentPage" class="a4-page photo-page-break" style="display:none;">
+        <div class="doc-attachment-title">DOKUMENTASI KEGIATAN</div>
+        <div id="outPhotoGrid" class="photo-grid"></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const STORAGE_KOP_KEY = 'KOP_DESA_AIR_DUREN_PERMANENT_V1';
+    const MAX_PHOTOS = 6;
+    const DEFAULT_BOSS_ROLE = 'Kepala Desa';
+    const DEFAULT_BOSS_NAME = 'SAWALLUDIN';
+    const DEFAULT_BOSS_NIPD = '0000 0000 202111 1';
+
+    let pointersData = [];
+    let photosData = [];
+    let bossSignatureDataUrl = '';
+    let notulenSignatureDataUrl = '';
+    let recognition = null;
+    let isRecording = false;
+
+    const HARI_ID = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+    const BULAN_ID = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+
+    function formatIndonesianDate(isoDateStr) {
+      if (!isoDateStr) return '-';
+      const parts = isoDateStr.split('-');
+      if (parts.length !== 3) return isoDateStr;
+      const year = parseInt(parts[0], 10);
+      const month = parseInt(parts[1], 10) - 1;
+      const day = parseInt(parts[2], 10);
+      const dateObj = new Date(year, month, day);
+      if (isNaN(dateObj.getTime())) return isoDateStr;
+      return `${HARI_ID[dateObj.getDay()]}, ${day} ${BULAN_ID[month]} ${year}`;
+    }
+
+    function applyStoredKop() {
+      const savedDataUrl = localStorage.getItem(STORAGE_KOP_KEY);
+      const permanentEl = document.getElementById('kopPermanentContainer');
+      const imgEl = document.getElementById('docKopImg');
+      if (savedDataUrl) {
+        imgEl.src = savedDataUrl;
+        imgEl.style.display = 'block';
+        permanentEl.style.display = 'none';
+      } else {
+        imgEl.removeAttribute('src');
+        imgEl.style.display = 'none';
+        permanentEl.style.display = 'block';
+      }
+    }
+
+    function handleKopUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          localStorage.setItem(STORAGE_KOP_KEY, e.target.result);
+          applyStoredKop();
+          alert('Kop surat berhasil disimpan secara permanen di browser.');
+        } catch (err) {
+          alert('Ukuran gambar terlalu besar untuk disimpan permanen di localStorage. Gunakan gambar PNG/JPG yang lebih ringan.');
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function resetKopToDefault() {
+      localStorage.removeItem(STORAGE_KOP_KEY);
+      const input = document.getElementById('kopUpload');
+      if (input) input.value = '';
+      applyStoredKop();
+    }
+
+    function downloadSavedKopPng() {
+      const savedDataUrl = localStorage.getItem(STORAGE_KOP_KEY);
+      if (savedDataUrl) {
+        const link = document.createElement('a');
+        link.href = savedDataUrl;
+        link.download = 'Kop_Surat_Desa_Air_Duren.png';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        return;
+      }
+
+      // Render kop permanen ke canvas untuk disimpan sebagai PNG
+      const canvas = document.createElement('canvas');
+      canvas.width = 1600;
+      canvas.height = 300;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      ctx.fillStyle = '#000000';
+      ctx.textAlign = 'center';
+      ctx.font = 'bold 46px "Times New Roman", serif';
+      ctx.fillText('PEMERINTAH KABUPATEN BANGKA', 800, 72);
+      ctx.font = 'bold 42px "Times New Roman", serif';
+      ctx.fillText('KECAMATAN MENDO BARAT', 800, 128);
+      ctx.font = 'bold 50px "Times New Roman", serif';
+      ctx.fillText('DESA AIR DUREN', 800, 190);
+      ctx.font = '29px "Times New Roman", serif';
+      ctx.fillText('Alamat: Jl. Raya Air -Petaling Desa Duren Kecamatan Mendo Barat Kabupaten Bangka Kode Pos. 33173', 800, 245);
+
+      ctx.fillRect(30, 272, 1540, 8);
+
+      const pngUrl = canvas.toDataURL('image/png');
+      const link = document.createElement('a');
+      link.href = pngUrl;
+      link.download = 'Kop_Surat_Desa_Air_Duren.png';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+
+    function handleSignatureUpload(event, target) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        if (target === 'boss') bossSignatureDataUrl = e.target.result;
+        else notulenSignatureDataUrl = e.target.result;
+        updateDocument();
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function handleAudioFile(event) {
+      const file = event.target.files[0];
+      const player = document.getElementById('audioPlayer');
+      if (!file) { player.style.display = 'none'; return; }
+      player.src = URL.createObjectURL(file);
+      player.style.display = 'block';
+    }
+
+    function handlePhotosUpload(event) {
+      const files = Array.from(event.target.files || []);
+      if (files.length === 0) return;
+      const availableSlots = MAX_PHOTOS - photosData.length;
+      if (availableSlots <= 0) {
+        alert(`Batas maksimal adalah ${MAX_PHOTOS} foto dokumentasi.`);
+        event.target.value = '';
+        return;
+      }
+      const selectedFiles = files.slice(0, availableSlots);
+      Promise.all(selectedFiles.map(file => new Promise(resolve => {
+        const reader = new FileReader();
+        reader.onload = e => resolve({ src: e.target.result, caption: file.name.replace(/\.[^/.]+$/, '').replace(/[_-]+/g, ' ') });
+        reader.readAsDataURL(file);
+      }))).then(newItems => {
+        photosData = photosData.concat(newItems);
+        renderPhotoManager();
+        updateDocument();
+        event.target.value = '';
+      });
+    }
+
+    function renderPhotoManager() {
+      const container = document.getElementById('photoManagerList');
+      container.innerHTML = '';
+      if (photosData.length === 0) {
+        container.innerHTML = '<div class="hint">Belum ada foto terlampir (minimal 1 foto, maksimal 6 foto).</div>';
+        return;
+      }
+      photosData.forEach((photo, idx) => {
+        const card = document.createElement('div');
+        card.className = 'photo-manager-item';
+        card.innerHTML = `
+          <div class="photo-manager-top">
+            <img src="${photo.src}" class="photo-manager-thumb" alt="Foto ${idx + 1}" />
+            <span class="photo-manager-label">Foto ${idx + 1} dari ${photosData.length}</span>
+            <button type="button" class="btn btn-danger" onclick="removePhoto(${idx})">Hapus</button>
+          </div>
+          <input type="text" value="${escapeHtml(photo.caption)}" placeholder="Keterangan foto (opsional)" oninput="updatePhotoCaption(${idx}, this.value)" />
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function updatePhotoCaption(index, captionText) { photosData[index].caption = captionText; updateDocument(); }
+    function removePhoto(index) { photosData.splice(index, 1); renderPhotoManager(); updateDocument(); }
+
+    function toggleDictation() {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRecognition) { alert('Browser Anda tidak mendukung dikte suara langsung.'); return; }
+      const btn = document.getElementById('btnDictate');
+      if (isRecording && recognition) { recognition.stop(); return; }
+      recognition = new SpeechRecognition();
+      recognition.lang = 'id-ID';
+      recognition.continuous = true;
+      recognition.interimResults = false;
+      recognition.onstart = () => { isRecording = true; btn.textContent = 'Hentikan Rekaman Suara...'; btn.classList.add('recording-active'); };
+      recognition.onresult = (event) => {
+        const textarea = document.getElementById('inputTranscript');
+        let addedText = '';
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          if (event.results[i].isFinal) addedText += event.results[i][0].transcript + '. ';
+        }
+        textarea.value = (textarea.value ? textarea.value.trim() + ' ' : '') + addedText.trim();
+      };
+      recognition.onend = () => { isRecording = false; btn.textContent = 'Mulai Dikte Suara (id-ID)'; btn.classList.remove('recording-active'); };
+      recognition.start();
+    }
+
+    function generatePointersFromTranscript() {
+      const dateText = formatIndonesianDate(document.getElementById('inputDate').value);
+      const timeText = document.getElementById('inputTime').value.trim();
+      const placeText = document.getElementById('inputPlace').value.trim();
+      const agendaText = document.getElementById('inputAgenda').value.trim();
+      const attendeesText = document.getElementById('inputAttendees').value.trim();
+      const transcript = document.getElementById('inputTranscript').value.trim();
+      if (!transcript && !agendaText && !attendeesText) { alert('Silakan isi Agenda, Peserta, atau Transkrip terlebih dahulu.'); return; }
+      const generated = [];
+      let p1 = `Bahwa rapat dengan agenda ${agendaText || '[Agenda perlu dilengkapi]'} telah dilaksanakan pada hari ${dateText}`;
+      if (timeText) p1 += `, pukul ${timeText}`;
+      if (placeText) p1 += `, bertempat di ${placeText}`;
+      p1 += '.';
+      if (attendeesText) p1 += ` Rapat ini dihadiri oleh ${attendeesText.replace(/\.$/, '')}.`;
+      generated.push(p1);
+      if (transcript) {
+        const rawSentences = transcript.replace(/\n+/g, '. ').split(/(?<=[.!?])\s+/).map(s => s.trim()).filter(s => s.length > 10);
+        let buffer = [];
+        rawSentences.forEach((sentence, idx) => {
+          let clean = sentence.replace(/^(selamat pagi|selamat siang|selamat sore|assalamualaikum[^,.]*|baik rekan-rekan|oke jadi|nah jadi|ehm|eee)[,\s]*/i, '').trim();
+          if (!clean) return;
+          clean = clean.charAt(0).toUpperCase() + clean.slice(1);
+          if (!/[.!?]$/.test(clean)) clean += '.';
+          buffer.push(clean);
+          const hasDetail = /(sepakat|diputuskan|keputusan|tindak lanjut|saran|arahan|imbauan|tanggal|pukul|jam|penanggung jawab|pic|target|jadwal|evaluasi|kesimpulan)/i.test(clean);
+          if (buffer.length >= 2 || hasDetail || idx === rawSentences.length - 1) {
+            let combined = buffer.join(' ');
+            if (!/^Bahwa\b/i.test(combined)) combined = 'Bahwa ' + combined.charAt(0).toLowerCase() + combined.slice(1);
+            generated.push(combined);
+            buffer = [];
+          }
+        });
+      }
+      generated.push(`Bahwa secara garis besar, rapat membahas ${agendaText || 'agenda yang ditetapkan'} beserta rincian teknis pelaksanaan, penanggung jawab, dan ketentuan waktu yang disepakati, dengan kesimpulan seluruh pihak berkomitmen menindaklanjuti hasil rapat sesuai tugas dan tanggung jawab masing-masing.`);
+      pointersData = generated;
+      renderPointerEditors();
+      updateDocument();
+    }
+
+    function renderPointerEditors() {
+      const container = document.getElementById('pointerEditorList');
+      container.innerHTML = '';
+      pointersData.forEach((text, index) => {
+        const item = document.createElement('div');
+        item.className = 'pointer-item-edit';
+        item.innerHTML = `
+          <div class="pointer-item-header">
+            <span>Pointer Nomor ${index + 1}</span>
+            <div>
+              <button type="button" class="btn btn-outline" style="padding:2px 6px; font-size:0.72rem;" onclick="movePointer(${index}, -1)">↑</button>
+              <button type="button" class="btn btn-outline" style="padding:2px 6px; font-size:0.72rem;" onclick="movePointer(${index}, 1)">↓</button>
+              <button type="button" class="btn btn-danger" onclick="removePointer(${index})">Hapus</button>
+            </div>
+          </div>
+          <textarea oninput="editPointer(${index}, this.value)">${escapeHtml(text)}</textarea>
+        `;
+        container.appendChild(item);
+      });
+    }
+
+    function editPointer(index, newValue) { pointersData[index] = newValue; updateDocument(); }
+    function addNewPointer() { pointersData.push('Bahwa '); renderPointerEditors(); updateDocument(); }
+    function removePointer(index) { pointersData.splice(index, 1); renderPointerEditors(); updateDocument(); }
+    function movePointer(index, direction) {
+      const target = index + direction;
+      if (target < 0 || target >= pointersData.length) return;
+      [pointersData[index], pointersData[target]] = [pointersData[target], pointersData[index]];
+      renderPointerEditors();
+      updateDocument();
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function updateDocument() {
+      document.getElementById('outDocTitle').textContent = document.getElementById('inputDocTitle').value.trim() || 'NOTULENSI KEGIATAN';
+      document.getElementById('outDocNumber').textContent = `Nomor: ${document.getElementById('inputDocNumber').value.trim() || '-'}`;
+
+      const dateIso = document.getElementById('inputDate').value;
+      const formattedDate = formatIndonesianDate(dateIso);
+      document.getElementById('outDate').textContent = formattedDate;
+      document.getElementById('outTime').textContent = document.getElementById('inputTime').value.trim() || '-';
+      document.getElementById('outPlace').textContent = document.getElementById('inputPlace').value.trim() || '-';
+      document.getElementById('outAgenda').textContent = document.getElementById('inputAgenda').value.trim() || '-';
+
+      const listEl = document.getElementById('outPointersList');
+      listEl.innerHTML = '';
+      pointersData.forEach(item => {
+        if (!item.trim()) return;
+        const li = document.createElement('li');
+        li.textContent = item;
+        listEl.appendChild(li);
+      });
+
+      document.getElementById('outInstansiFooter').textContent = document.getElementById('inputInstansiFooter').value.trim();
+      document.getElementById('outLeftPrefix').textContent = document.getElementById('inputLeftPrefix').value.trim() || 'Mengetahui,';
+
+      const rightPrefixRaw = document.getElementById('inputRightPrefix').value.trim();
+      if (rightPrefixRaw && dateIso && rightPrefixRaw.endsWith(',')) {
+        const dateWithoutDay = formattedDate.replace(/^[^,]+,\s*/, '');
+        document.getElementById('outRightPrefix').textContent = `${rightPrefixRaw} ${dateWithoutDay}`;
+      } else {
+        document.getElementById('outRightPrefix').textContent = rightPrefixRaw || '\u00A0';
+      }
+
+      document.getElementById('outBossRole').textContent = document.getElementById('inputBossRole').value.trim() || DEFAULT_BOSS_ROLE;
+      document.getElementById('outNotulenRole').textContent = document.getElementById('inputNotulenRole').value.trim();
+      document.getElementById('outBossName').textContent = document.getElementById('inputBossName').value.trim() || DEFAULT_BOSS_NAME;
+      document.getElementById('outNotulenName').textContent = document.getElementById('inputNotulenName').value.trim();
+
+      const bossNip = document.getElementById('inputBossNip').value.trim();
+      const notulenNip = document.getElementById('inputNotulenNip').value.trim();
+      document.getElementById('outBossNip').textContent = bossNip ? `NIPD. ${bossNip}` : '';
+      document.getElementById('outNotulenNip').textContent = notulenNip ? `NIP. ${notulenNip}` : '';
+
+      document.getElementById('outBossSignBox').innerHTML = bossSignatureDataUrl ? `<img src="${bossSignatureDataUrl}" alt="TTD Kepala Desa" />` : '';
+      document.getElementById('outNotulenSignBox').innerHTML = notulenSignatureDataUrl ? `<img src="${notulenSignatureDataUrl}" alt="TTD Notulen" />` : '';
+
+      const photoPage = document.getElementById('photoDocumentPage');
+      const photoGrid = document.getElementById('outPhotoGrid');
+      const activePhotos = photosData.slice(0, MAX_PHOTOS);
+      if (activePhotos.length > 0) {
+        photoPage.style.display = 'block';
+        photoGrid.innerHTML = activePhotos.map((photo, idx) => `
+          <div class="photo-card">
+            <img src="${photo.src}" alt="Dokumentasi ${idx + 1}" />
+            ${photo.caption ? `<div class="photo-caption">${escapeHtml(photo.caption)}</div>` : ''}
+          </div>
+        `).join('');
+      } else {
+        photoPage.style.display = 'none';
+        photoGrid.innerHTML = '';
+      }
+    }
+
+    function exportToWord() {
+      const mainHtml = document.getElementById('mainDocumentPage').innerHTML;
+      const activePhotos = photosData.slice(0, MAX_PHOTOS);
+      let photoSectionHtml = '';
+      if (activePhotos.length > 0) {
+        const rows = [];
+        for (let i = 0; i < activePhotos.length; i += 2) {
+          const left = activePhotos[i];
+          const right = activePhotos[i + 1];
+          rows.push(`
+            <tr>
+              <td style="width:50%; padding:6pt; border:1px solid #cccccc; text-align:center; vertical-align:top;">
+                <img src="${left.src}" style="width:100%; max-height:140pt; object-fit:cover;" />
+                ${left.caption ? `<div style="font-size:10pt; margin-top:4pt;">${escapeHtml(left.caption)}</div>` : ''}
+              </td>
+              <td style="width:50%; padding:6pt; ${right ? 'border:1px solid #cccccc;' : ''} text-align:center; vertical-align:top;">
+                ${right ? `<img src="${right.src}" style="width:100%; max-height:140pt; object-fit:cover;" />${right.caption ? `<div style="font-size:10pt; margin-top:4pt;">${escapeHtml(right.caption)}</div>` : ''}` : ''}
+              </td>
+            </tr>
+          `);
+        }
+        photoSectionHtml = `<br clear="all" style="page-break-before:always; mso-break-before:page;" /><div class="doc-attachment-title">DOKUMENTASI KEGIATAN</div><table style="width:100%; border-collapse:separate; border-spacing:8pt;">${rows.join('')}</table>`;
+      }
+
+      const wordHtml = `
+        <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
+        <head><meta charset='utf-8'><title>${escapeHtml(document.getElementById('outDocTitle').textContent)}</title>
+        <style>
+          @page Section1 { size: 210mm 297mm; margin: 30mm 30mm 30mm 30mm; }
+          div.Section1 { page: Section1; }
+          body { font-family: Arial, sans-serif; font-size: 11pt; line-height: 150%; color: #000000; }
+          .doc-kop-header { width: 100%; margin-bottom: 14pt; padding-bottom: 4pt; border-bottom: 2.5pt solid #000000; }
+          .kop-table { width: 100%; border-collapse: collapse; }
+          .kop-emblem-cell { width: 64pt; text-align: center; vertical-align: middle; }
+          .kop-emblem-svg { width: 56pt; height: 62pt; }
+          .kop-text-cell { text-align: center; font-family: "Times New Roman", serif; line-height: 1.15; }
+          .kop-line-1 { font-size: 14pt; font-weight: bold; }
+          .kop-line-2 { font-size: 13pt; font-weight: bold; }
+          .kop-line-3 { font-size: 15pt; font-weight: bold; }
+          .kop-address { font-family: "Times New Roman", serif; font-size: 9pt; text-align: center; margin-top: 4pt; }
+          .kop-custom-img { width: 100%; max-height: 110pt; }
+          .doc-title { text-align: center; font-weight: bold; font-size: 11pt; text-transform: uppercase; margin-bottom: 2pt; }
+          .doc-number { text-align: center; font-size: 11pt; margin-bottom: 14pt; }
+          .meta-table { width: 100%; border-collapse: collapse; margin-bottom: 12pt; font-size: 11pt; line-height: 150%; }
+          .meta-table td { vertical-align: top; padding: 1.5pt 0; }
+          .meta-label { width: 110pt; }
+          .meta-sep { width: 14pt; text-align: center; }
+          .meta-val { text-align: justify; }
+          .hasil-heading { font-weight: bold; margin: 8pt 0 6pt 0; font-size: 11pt; }
+          .hasil-list { margin: 0; padding-left: 18pt; font-size: 11pt; line-height: 150%; }
+          .hasil-list li { text-align: justify; margin-bottom: 6pt; }
+          .signature-section { margin-top: 24pt; }
+          .signature-instansi { text-align: center; font-weight: bold; text-transform: uppercase; margin-bottom: 10pt; font-size: 11pt; }
+          .signature-table { width: 100%; border-collapse: collapse; font-size: 11pt; }
+          .signature-table td { width: 50%; text-align: center; vertical-align: top; }
+          .ttd-space { height: 55pt; }
+          .ttd-name { font-weight: bold; text-decoration: underline; }
+          .doc-attachment-title { text-align: center; font-weight: bold; text-transform: uppercase; margin-bottom: 12pt; font-size: 11pt; }
+        </style></head>
+        <body><div class="Section1">${mainHtml}${photoSectionHtml}</div></body></html>
+      `;
+      const blob = new Blob(['\ufeff', wordHtml], { type: 'application/msword' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `Notulensi_Desa_Air_Duren_${document.getElementById('inputDate').value || 'Rapat'}.doc`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    }
+
+    function clearAllData() {
+      document.getElementById('inputDocTitle').value = 'NOTULENSI KEGIATAN';
+      document.getElementById('inputDocNumber').value = '';
+      document.getElementById('inputDate').value = '';
+      document.getElementById('inputTime').value = '';
+      document.getElementById('inputPlace').value = '';
+      document.getElementById('inputAgenda').value = '';
+      document.getElementById('inputAttendees').value = '';
+      document.getElementById('inputTranscript').value = '';
+      document.getElementById('inputInstansiFooter').value = '';
+      document.getElementById('inputLeftPrefix').value = 'Mengetahui,';
+      document.getElementById('inputRightPrefix').value = '';
+      document.getElementById('inputBossRole').value = DEFAULT_BOSS_ROLE;
+      document.getElementById('inputNotulenRole').value = '';
+      document.getElementById('inputBossName').value = DEFAULT_BOSS_NAME;
+      document.getElementById('inputNotulenName').value = '';
+      document.getElementById('inputBossNip').value = DEFAULT_BOSS_NIPD;
+      document.getElementById('inputNotulenNip').value = '';
+
+      bossSignatureDataUrl = '';
+      notulenSignatureDataUrl = '';
+      photosData = [];
+      pointersData = [];
+
+      renderPointerEditors();
+      renderPhotoManager();
+      updateDocument();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      applyStoredKop();
+      clearAllData();
+    });
+  </script>
+</body>
+</html>
